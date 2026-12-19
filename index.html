@@ -551,8 +551,14 @@ function render(){
   CACHE = {};
   const {running,next,last,now} = current();
   const start = dt(MATCHES[0]);
-  const tf = slot("now","Läuft gerade",running) + slot("", "Als Nächstes", next, next && next.day===DAY1 ? "Sa" : "So");
-  document.getElementById("tafel").innerHTML = tf || `<div class="slot"><h3>Turnier beendet</h3><p style="margin:0">Alle Ergebnisse findest du unter <a href="#finalrunde">Finalrunde</a>.</p></div>`;
+  const dayLbl = m => m && (m.day===DAY1 ? "Sa" : "So");
+  const after = next ? MATCHES.filter(m=>!played(m) && m!==running && m!==next && dt(m)>=dt(next))[0] : null;
+  const ende = `<div class="slot"><h3>Turnier beendet</h3><p style="margin:0">Alle Ergebnisse findest du unter <a href="#finalrunde">Finalrunde</a>.</p></div>`;
+  let tf;
+  if(running) tf = slot("now","Läuft gerade",running) + (next ? slot("","Als Nächstes",next,dayLbl(next)) : ende);
+  else if(last) tf = slot("","Letztes Ergebnis",last) + (next ? slot("","Als Nächstes",next,dayLbl(next)) : ende);
+  else tf = slot("","Als Nächstes",next,dayLbl(next)) + slot("","Danach",after,dayLbl(after));
+  document.getElementById("tafel").innerHTML = tf;
   if(MY){ const mg = teamGames(MY).find(m=>!played(m)); const o = mg ? (resolve(mg.h).team===MY ? resolve(mg.a) : resolve(mg.h)) : null;
     document.getElementById("tafel").insertAdjacentHTML("beforeend", `<a class="mybar" href="#team-${MY}">${logo(MY)}<span><b>★ Mein Team: ${esc(TEAM(MY))}</b><small>${mg ? `Nächstes Spiel ${hhmm(mg.min)} Uhr gegen ${o.team?esc(TEAM(o.team)):esc(o.label)}` : "Alle Spiele ansehen"}</small></span></a>`); }
   // Spielplan
