@@ -551,9 +551,8 @@ function render(){
   CACHE = {};
   const {running,next,last,now} = current();
   const start = dt(MATCHES[0]);
-  let pre = "";
-  if(now < start && !demo){ const d=Math.ceil((start-now)/864e5); pre = `<div class="slot now"><h3>Anpfiff</h3><div class="big"><span class="t">Noch ${d} ${d===1?"Tag":"Tage"}</span><span class="s num">11:00</span><span class="t">Sa 19.12.</span></div><small>Erstes Spiel: ${esc(TEAM(1))} gegen ${esc(TEAM(2))}</small></div>`; }
-  document.getElementById("tafel").innerHTML = pre + slot("now","Läuft gerade",running) + slot("", "Letztes Ergebnis", last) + slot("", "Als Nächstes", next, next && next.day===DAY1 ? "Sa" : "So");
+  const tf = slot("now","Läuft gerade",running) + slot("", "Als Nächstes", next, next && next.day===DAY1 ? "Sa" : "So");
+  document.getElementById("tafel").innerHTML = tf || `<div class="slot"><h3>Turnier beendet</h3><p style="margin:0">Alle Ergebnisse findest du unter <a href="#finalrunde">Finalrunde</a>.</p></div>`;
   if(MY){ const mg = teamGames(MY).find(m=>!played(m)); const o = mg ? (resolve(mg.h).team===MY ? resolve(mg.a) : resolve(mg.h)) : null;
     document.getElementById("tafel").insertAdjacentHTML("beforeend", `<a class="mybar" href="#team-${MY}">${logo(MY)}<span><b>★ Mein Team: ${esc(TEAM(MY))}</b><small>${mg ? `Nächstes Spiel ${hhmm(mg.min)} Uhr gegen ${o.team?esc(TEAM(o.team)):esc(o.label)}` : "Alle Spiele ansehen"}</small></span></a>`); }
   // Spielplan
