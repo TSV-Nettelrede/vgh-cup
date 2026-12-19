@@ -521,9 +521,12 @@ function resCell(m){
 }
 function current(){
   const now = new Date();
-  const open = MATCHES.filter(m=>!played(m));
-  const running = open.find(m => now>=dt(m) && now < new Date(+dt(m)+DUR*60000) && m.min!=null);
-  const next = open.find(m => dt(m)>now && m!==running) || (demo ? open[0] : null);
+  // Ablauf folgt den Ergebnissen, nicht der Uhr: Ein Spiel läuft ab seiner Anstoßzeit, bis sein Ergebnis eingetragen ist.
+  const today = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  const open = MATCHES.filter(m => !played(m) && m.day >= (today > DAY2 ? DAY2 : today < DAY1 ? DAY1 : today));
+  const first = open[0];
+  const running = first && now >= dt(first) ? first : null;
+  const next = running ? open[1] || null : first || null;
   const last = MATCHES.filter(played).at(-1);
   return {running,next,last,now};
 }
