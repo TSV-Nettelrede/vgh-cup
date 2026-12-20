@@ -291,7 +291,7 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:va
   </section>
   <section id="v-finalrunde" hidden>
     <h2>Finalrunde</h2>
-    <p class="sub">Sonntag, 20. Dezember, ab 15:45 Uhr. Die Ersten und Zweiten der Zwischenrunde spielen über Kreuz im Halbfinale. Die Plätze 5 und 7 werden per Penalty-Schießen entschieden.</p>
+    <p class="sub">Sonntag, 20. Dezember, ab 15:45 Uhr. Die Ersten und Zweiten der Zwischenrunde spielen über Kreuz im Halbfinale. Danach folgen das Spiel um Platz 3 und das Finale.</p>
     <div class="bracket" id="bracket"></div>
   </section>
   <section id="v-teams" hidden>
@@ -355,7 +355,7 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:va
 </div>
 
 <footer><div class="wrap">
-  <span>© 2026 TSV Nettelrede · Version 20.12. 11:00</span>
+  <span>© 2026 TSV Nettelrede · Version 20.12. 15:45</span>
   <span><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></span>
 </div></footer>
 
@@ -396,8 +396,8 @@ RR("zr", DAY2, [["ZA","12:00",1,2],["ZA","12:18",3,4],["ZB","12:36",1,2],["ZB","
 // Endrunde
 add("er",13,DAY2,"15:45","1. Halbfinale",{key:"HF1", h:{g:"ZA",p:1}, a:{g:"ZB",p:2}});
 add("er",14,DAY2,"16:03","2. Halbfinale",{key:"HF2", h:{g:"ZB",p:1}, a:{g:"ZA",p:2}});
-add("er",15,DAY2,"16:21","Spiel um Platz 7",{key:"P7", pen:true, h:{g:"ZA",p:4}, a:{g:"ZB",p:4}});
-add("er",16,DAY2,"16:30","Spiel um Platz 5",{key:"P5", pen:true, h:{g:"ZA",p:3}, a:{g:"ZB",p:3}});
+add("er",15,DAY2,"16:21","Spiel um Platz 7",{key:"P7", pen:true, hide:true, h:{g:"ZA",p:4}, a:{g:"ZB",p:4}});
+add("er",16,DAY2,"16:30","Spiel um Platz 5",{key:"P5", pen:true, hide:true, h:{g:"ZA",p:3}, a:{g:"ZB",p:3}});
 add("er",17,DAY2,"16:35","Spiel um Platz 3",{key:"P3", h:{l:"HF1"}, a:{l:"HF2"}});
 add("er",18,DAY2,"17:00","Finale",{key:"F", h:{w:"HF1"}, a:{w:"HF2"}});
 
@@ -523,7 +523,7 @@ function current(){
   const now = new Date();
   // Ablauf folgt den Ergebnissen, nicht der Uhr: Ein Spiel läuft ab seiner Anstoßzeit, bis sein Ergebnis eingetragen ist.
   const today = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-  const open = MATCHES.filter(m => !played(m) && m.day >= (today > DAY2 ? DAY2 : today < DAY1 ? DAY1 : today));
+  const open = MATCHES.filter(m => !m.hide && !played(m) && m.day >= (today > DAY2 ? DAY2 : today < DAY1 ? DAY1 : today));
   const first = open[0];
   const running = first && now >= dt(first) ? first : null;
   const next = running ? open[1] || null : first || null;
@@ -535,7 +535,7 @@ function slot(cls, title, m, extra){
   const h=resolve(m.h), a=resolve(m.a), r=RES[m.id];
   return `<div class="slot ${cls}"><h3>${title}</h3><div class="big"><span class="t">${nm(h)}</span><span class="s num">${r?`${r.h}:${r.a}`:hhmm(m.min)}</span><span class="t">${nm(a)}</span></div><small>${esc(m.stage)} · Nr. ${m.nr}${extra?" · "+extra:""}</small></div>`;
 }
-function teamGames(n){ return MATCHES.filter(m => resolve(m.h).team===n || resolve(m.a).team===n); }
+function teamGames(n){ return MATCHES.filter(m => !m.hide && resolve(m.h).team===n || resolve(m.a).team===n); }
 function renderTeam(running,next){
   const n = +(location.hash.match(/^#team-(\d+)$/)||[])[1];
   const el = document.getElementById("teamView");
@@ -566,7 +566,7 @@ function render(){
     document.getElementById("tafel").insertAdjacentHTML("beforeend", `<a class="mybar" href="#team-${MY}">${logo(MY)}<span><b>★ Mein Team: ${esc(TEAM(MY))}</b><small>${mg ? `Nächstes Spiel ${hhmm(mg.min)} Uhr gegen ${o.team?esc(TEAM(o.team)):esc(o.label)}` : "Alle Spiele ansehen"}</small></span></a>`); }
   // Spielplan
   document.getElementById("plan").innerHTML = BLOCKS.map(([blk,label]) =>
-    `<h3 class="day">${label}</h3><ul class="games">${MATCHES.filter(m=>m.blk===blk).map(m=>gameCard(m,running,next)).join("")}</ul>`).join("");
+    `<h3 class="day">${label}</h3><ul class="games">${MATCHES.filter(m=>m.blk===blk && !m.hide).map(m=>gameCard(m,running,next)).join("")}</ul>`).join("");
   // Tabellen
   const tbl = g => {
     const {rows,pending} = standings(g);
@@ -585,7 +585,7 @@ function render(){
   document.getElementById("bracket").innerHTML =
     `<div class="col"><h3>Halbfinale</h3>${box("HF1")}${box("HF2")}</div>
      <div class="col"><h3>Finale · 17:00 Uhr</h3>${box("F","final")}</div>
-     <div class="col"><h3>Platzierungsspiele</h3>${box("P3")}${box("P5")}${box("P7")}</div>`;
+     <div class="col"><h3>Spiel um Platz 3</h3>${box("P3")}</div>`;
 }
 function renderStatic(){
   document.getElementById("logos").hidden = document.getElementById("moreHead").hidden = !SPONSORS.length;
