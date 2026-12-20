@@ -355,7 +355,7 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:va
 </div>
 
 <footer><div class="wrap">
-  <span>© 2026 TSV Nettelrede</span>
+  <span>© 2026 TSV Nettelrede · Version 20.12. 11:00</span>
   <span><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a></span>
 </div></footer>
 
@@ -572,7 +572,7 @@ function render(){
     const {rows,pending} = standings(g);
     return `<table><caption>Gruppe ${g}</caption><thead><tr><th>Pl.</th><th>Team</th><th>Sp</th><th class="hide-s">S</th><th class="hide-s">U</th><th class="hide-s">N</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${
       rows.map((x,k)=>`<tr class="${k<2&&!pending?"q":""}"><td>${pending?"":k+1}</td><td>${pending?`<span class="tbd" style="color:var(--mut);font-style:italic">${esc(x.label)}</span>`:nm({team:x.n})}</td><td class="num">${x.sp}</td><td class="num hide-s">${x.s}</td><td class="num hide-s">${x.u}</td><td class="num hide-s">${x.nl}</td><td class="num">${x.tf}:${x.tg}</td><td class="num">${x.tf-x.tg>0?"+":""}${x.tf-x.tg}</td><td class="num pts">${x.pkt}</td></tr>`).join("")}</tbody></table>`; };
-  document.getElementById("tables").innerHTML = `<h3 class="tsub">Vorrunde · Samstag</h3>${["A","B","C","D"].map(tbl).join("")}<h3 class="tsub">Zwischenrunde · Sonntag</h3>${["ZA","ZB"].map(tbl).join("")}`;
+  document.getElementById("tables").innerHTML = `<h3 class="tsub">Zwischenrunde · Sonntag</h3>${["ZA","ZB"].map(tbl).join("")}<h3 class="tsub">Vorrunde · Samstag</h3>${["A","B","C","D"].map(tbl).join("")}`;
   // Teams
   document.getElementById("tgrid").innerHTML = TEAMS.map((t,i)=>`<a class="tcard${i+1===MY?" my":""}" href="#team-${i+1}">${logo(i+1,"lgb")}<span><b>${esc(t)}</b><small>Gruppe ${groupOf(i+1)}</small></span>${i+1===MY?'<b class="star">★</b>':""}</a>`).join("");
   const ml=document.getElementById("myTeamLink"); ml.hidden=!MY; if(MY) ml.href="#team-"+MY;
